@@ -39,11 +39,25 @@ struct ContentView: View {
                     .onAppear {
                         guard !hasInitializedLayout else { return }
                         hasInitializedLayout = true
+                        // 依 05_WidgetSpecs 定義的真實 widgets
                         let widgets: [PhotoStoryWidgetGrid.Widget] = [
-                            .init(type: .story, size: .small),
-                            .init(type: .weather, size: .small),
+                            .init(type: .colorPalette, size: .medium),
+                            .init(type: .colorPalette, size: .wide4x1),
+                            .init(type: .location, size: .small, content: .init(locationText: "📍 台北")),
                             .init(type: .location, size: .medium),
+                            .init(type: .location, size: .wide4x1, content: .init(locationText: "📍 台北市信義區, Taiwan 🇹🇼")),
+                            .init(type: .datetime, size: .small),
                             .init(type: .datetime, size: .medium),
+                            .init(type: .datetime, size: .wide4x1),
+                            .init(type: .weather, size: .small),
+                            .init(type: .weather, size: .medium),
+                            .init(type: .weather, size: .wide4x1),
+                            .init(type: .camera, size: .medium),
+                            .init(type: .camera, size: .wide4x1),
+                            .init(type: .story, size: .wide4x1),
+                            .init(type: .story, size: .extraLarge),
+                            .init(type: .divider, size: .medium),
+                            .init(type: .divider, size: .wide4x1),
                         ]
                         gridStore.send(.layoutChanged(widgets))
                         editorStore.send(.widgetsChanged(widgets))

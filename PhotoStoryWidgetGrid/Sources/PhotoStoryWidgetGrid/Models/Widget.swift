@@ -15,6 +15,7 @@ public struct Widget: Identifiable, Equatable, Sendable {
     public var enabled: Bool
     public var addOrder: Int?
     public var priority: Int?
+    public var content: WidgetContent?
     
     public init(
         id: String? = nil,
@@ -23,7 +24,8 @@ public struct Widget: Identifiable, Equatable, Sendable {
         position: GridPosition? = nil,
         enabled: Bool = true,
         addOrder: Int? = nil,
-        priority: Int? = nil
+        priority: Int? = nil,
+        content: WidgetContent? = nil
     ) {
         self.id = id ?? UUID().uuidString
         self.type = type
@@ -32,6 +34,7 @@ public struct Widget: Identifiable, Equatable, Sendable {
         self.enabled = enabled
         self.addOrder = addOrder
         self.priority = priority
+        self.content = content ?? WidgetContent.sample(for: type)
     }
     
     /// 依加入順序與類型計算優先級（數字越大越優先）
