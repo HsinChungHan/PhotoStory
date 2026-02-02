@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D1FEC7F72F306AF800001E2A /* PhotoStoryWidgetGrid in Frameworks */ = {isa = PBXBuildFile; productRef = D1DD25CC2F2FD17D0060F04B /* PhotoStoryWidgetGrid */; };
 		D1FEC7F82F306AF800001E2A /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = D1DD25CE2F2FD17D0060F04B /* ComposableArchitecture */; };
+		D1FEC7F92F306B0000001E2A /* PhotoStoryWidgetEditor in Frameworks */ = {isa = PBXBuildFile; productRef = D1DD25E02F2FD17D0060F04B /* PhotoStoryWidgetEditor */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 			files = (
 				D1FEC7F82F306AF800001E2A /* ComposableArchitecture in Frameworks */,
 				D1FEC7F72F306AF800001E2A /* PhotoStoryWidgetGrid in Frameworks */,
+				D1FEC7F92F306B0000001E2A /* PhotoStoryWidgetEditor in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -121,6 +123,7 @@
 			packageProductDependencies = (
 				D1DD25CC2F2FD17D0060F04B /* PhotoStoryWidgetGrid */,
 				D1DD25CE2F2FD17D0060F04B /* ComposableArchitecture */,
+				D1DD25E02F2FD17D0060F04B /* PhotoStoryWidgetEditor */,
 			);
 			productName = PhotoStroy;
 			productReference = D1DD25A12F2FD17B0060F04B /* PhotoStroy.app */;
@@ -206,6 +209,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D1DD25CB2F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetGrid" */,
+				D1DD25E12F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetEditor" */,
 				D1DD25CD2F2FD17D0060F04B /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -601,6 +605,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = PhotoStoryWidgetGrid;
 		};
+		D1DD25E12F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetEditor" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PhotoStoryWidgetEditor;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -624,6 +632,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D1DD25CD2F2FD17D0060F04B /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
 			productName = ComposableArchitecture;
+		};
+		D1DD25E02F2FD17D0060F04B /* PhotoStoryWidgetEditor */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1DD25E12F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetEditor" */;
+			productName = PhotoStoryWidgetEditor;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -7,38 +7,60 @@
 
 import SwiftUI
 import PhotoStoryWidgetGrid
+import PhotoStoryWidgetEditor
 import ComposableArchitecture
 
 struct ContentView: View {
-    private let store: StoreOf<WidgetGridFeature> = Store(
+    private let gridStore: StoreOf<WidgetGridFeature> = Store(
         initialState: WidgetGridFeature.State()
     ) {
         WidgetGridFeature()
     }
+    private let editorStore: StoreOf<WidgetEditorFeature> = Store(
+        initialState: WidgetEditorFeature.State()
+    ) {
+        WidgetEditorFeature()
+    }
     @State private var hasInitializedLayout = false
+    @State private var skipEditorToGridSync = false
 
     var body: some View {
-        NavigationStack {
-            WidgetGridFeatureView(store: store)
-                .frame(maxWidth: .infinity)
-                .navigationTitle("Widget Grid")
-                .onAppear {
-                    // 僅在首次出現時初始化，避免覆蓋 swap 後的 layout
-                    guard !hasInitializedLayout else { return }
-                    hasInitializedLayout = true
-                    let widgets: [PhotoStoryWidgetGrid.Widget] = [
-                        .init(type: .story, size: .small),      // 1x1
-                        .init(type: .weather, size: .small),   // 1x1
-                        .init(type: .story, size: .large),     // 2x2
-                        .init(type: .colorPalette, size: .large), // 2x2
-                        .init(type: .story, size: .wide2x3),   // 2x3
-                        .init(type: .location, size: .tall1x2),   // 1x2
-                        .init(type: .datetime, size: .tall1x2),   // 1x2
-                        .init(type: .weather, size: .tall1x3),    // 1x3
-                        .init(type: .location, size: .medium),    // 2x1
-                    ]
-                    store.send(.layoutChanged(widgets))
+        WithViewStore(editorStore, observe: \.widgets) { widgetsViewStore in
+            WithViewStore(gridStore, observe: \.widgets) { gridWidgetsViewStore in
+                NavigationStack {
+                    VStack(spacing: 0) {
+                        WidgetGridFeatureView(store: gridStore)
+                            .frame(maxWidth: .infinity)
+                        Divider()
+                        WidgetControlBarView(store: editorStore)
+                            .frame(maxHeight: 300)
+                    }
+                    .navigationTitle("Widget Grid")
+                    .onAppear {
+                        guard !hasInitializedLayout else { return }
+                        hasInitializedLayout = true
+                        let widgets: [PhotoStoryWidgetGrid.Widget] = [
+                            .init(type: .story, size: .small),
+                            .init(type: .weather, size: .small),
+                            .init(type: .location, size: .medium),
+                            .init(type: .datetime, size: .medium),
+                        ]
+                        gridStore.send(.layoutChanged(widgets))
+                        editorStore.send(.widgetsChanged(widgets))
+                    }
+                    .onChange(of: widgetsViewStore.state) { _, newWidgets in
+                        guard !skipEditorToGridSync else {
+                            skipEditorToGridSync = false
+                            return
+                        }
+                        gridStore.send(.layoutChanged(newWidgets))
+                    }
+                    .onChange(of: gridWidgetsViewStore.state) { _, newWidgets in
+                        skipEditorToGridSync = true
+                        editorStore.send(.widgetsChanged(newWidgets))
+                    }
                 }
+            }
         }
     }
 }
