@@ -1,0 +1,50 @@
+//
+//  Widget.swift
+//  PhotoStoryWidgetGrid
+//
+//  Domain Model: Widget 資料結構
+//
+
+import Foundation
+
+public struct Widget: Identifiable, Equatable, Sendable {
+    public var id: String
+    public var type: WidgetType
+    public var size: WidgetSize
+    public var position: GridPosition?
+    public var enabled: Bool
+    public var addOrder: Int?
+    public var priority: Int?
+    
+    public init(
+        id: String? = nil,
+        type: WidgetType,
+        size: WidgetSize? = nil,
+        position: GridPosition? = nil,
+        enabled: Bool = true,
+        addOrder: Int? = nil,
+        priority: Int? = nil
+    ) {
+        self.id = id ?? UUID().uuidString
+        self.type = type
+        self.size = size ?? type.availableSizes.first ?? .medium
+        self.position = position
+        self.enabled = enabled
+        self.addOrder = addOrder
+        self.priority = priority
+    }
+    
+    /// 依加入順序與類型計算優先級（數字越大越優先）
+    public func calculatePriority(addOrder: Int) -> Int {
+        let typeOrder: Int = {
+            switch type {
+            case .story: return 100
+            case .colorPalette: return 80
+            case .location: return 60
+            case .weather: return 40
+            case .datetime: return 20
+            }
+        }()
+        return typeOrder - addOrder
+    }
+}

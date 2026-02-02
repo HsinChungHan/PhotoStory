@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D1FEC7F72F306AF800001E2A /* PhotoStoryWidgetGrid in Frameworks */ = {isa = PBXBuildFile; productRef = D1DD25CC2F2FD17D0060F04B /* PhotoStoryWidgetGrid */; };
+		D1FEC7F82F306AF800001E2A /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = D1DD25CE2F2FD17D0060F04B /* ComposableArchitecture */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		D1DD25AF2F2FD17D0060F04B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D1FEC7F82F306AF800001E2A /* ComposableArchitecture in Frameworks */,
+				D1FEC7F72F306AF800001E2A /* PhotoStoryWidgetGrid in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +119,8 @@
 			);
 			name = PhotoStroy;
 			packageProductDependencies = (
+				D1DD25CC2F2FD17D0060F04B /* PhotoStoryWidgetGrid */,
+				D1DD25CE2F2FD17D0060F04B /* ComposableArchitecture */,
 			);
 			productName = PhotoStroy;
 			productReference = D1DD25A12F2FD17B0060F04B /* PhotoStroy.app */;
@@ -195,6 +204,10 @@
 			);
 			mainGroup = D1DD25982F2FD17B0060F04B;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D1DD25CB2F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetGrid" */,
+				D1DD25CD2F2FD17D0060F04B /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D1DD25A22F2FD17B0060F04B /* Products */;
 			projectDirPath = "";
@@ -305,6 +318,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = WAGW44Z6JC;
+				ENABLE_MACRO_EXPANSIONS = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -369,6 +383,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = WAGW44Z6JC;
+				ENABLE_MACRO_EXPANSIONS = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -405,6 +420,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -437,6 +453,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -578,6 +595,37 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		D1DD25CB2F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetGrid" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PhotoStoryWidgetGrid;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D1DD25CD2F2FD17D0060F04B /* XCRemoteSwiftPackageReference "swift-composable-architecture" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-composable-architecture";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D1DD25CC2F2FD17D0060F04B /* PhotoStoryWidgetGrid */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1DD25CB2F2FD17D0060F04B /* XCLocalSwiftPackageReference "PhotoStoryWidgetGrid" */;
+			productName = PhotoStoryWidgetGrid;
+		};
+		D1DD25CE2F2FD17D0060F04B /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1DD25CD2F2FD17D0060F04B /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
+			productName = ComposableArchitecture;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D1DD25992F2FD17B0060F04B /* Project object */;
 }

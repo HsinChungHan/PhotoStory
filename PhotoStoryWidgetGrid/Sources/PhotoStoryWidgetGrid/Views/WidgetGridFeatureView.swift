@@ -1,0 +1,259 @@
+//
+//  WidgetGridFeatureView.swift
+//  PhotoStoryWidgetGrid
+//
+//  TCA 版 View：以 StoreOf<WidgetGridFeature> 驅動，WithViewStore 訂閱 State、發送 Action
+//
+
+import SwiftUI
+import ComposableArchitecture
+
+#if os(iOS)
+import UIKit
+#endif
+
+// MARK: - TCA View
+
+/// Widget 網格主視圖（TCA 版）：接收 Store，依 State 渲染網格與拖動預覽，手勢時發送 Action
+public struct WidgetGridFeatureView: View {
+    public let store: StoreOf<WidgetGridFeature>
+    @State private var dragFingerLocation: CGPoint?
+    @State private var dragStartOffset: CGPoint?
+
+    public init(store: StoreOf<WidgetGridFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        WithViewStore(store, observe: { $0 }) { viewStore in
+            GeometryReader { geometry in
+                let gridWidth = geometry.size.width
+                let gridHeight = geometry.size.height  // 15×15 填滿畫面
+                let (cellW, cellH) = cellSize(width: gridWidth, height: gridHeight)
+                ZStack(alignment: .topLeading) {
+                    // 已放置的 Widget 格子（拖動時隱藏正在拖的 widget，原位置留空）
+                    ForEach(viewStore.layoutState.placedWidgets.filter { w in
+                        viewStore.dragState.draggingWidget?.id != w.id
+                    }) { widget in
+                        if let pos = widget.position {
+                            placedCell(widget: widget, at: pos, cellW: cellW, cellH: cellH, viewStore: viewStore)
+                        }
+                    }
+                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewStore.layoutState.placedWidgets)
+                    // 拖動時顯示網格線
+                    if viewStore.dragState.showGrid {
+                        gridOverlay(cellW: cellW, cellH: cellH)
+                    }
+                    // 拖動預覽：跟隨手指移動，原位置不顯示
+                    if viewStore.dragState.isDragging,
+                       let widget = viewStore.dragState.draggingWidget {
+                        dragPreviewCell(
+                            widget: widget,
+                            cellW: cellW,
+                            cellH: cellH,
+                            isValid: viewStore.dragState.isValidPosition,
+                            fingerLocation: dragFingerLocation,
+                            previewPosition: viewStore.dragState.previewPosition,
+                            startOffset: dragStartOffset
+                        )
+                    }
+                }
+                .frame(width: gridWidth, height: gridHeight, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .contentShape(Rectangle())
+                .simultaneousGesture(
+                    dragGesture(
+                        cellW: cellW,
+                        cellH: cellH,
+                        viewStore: viewStore,
+                        dragFingerLocation: $dragFingerLocation,
+                        dragStartOffset: $dragStartOffset
+                    )
+                )
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func cellSize(width: CGFloat, height: CGFloat) -> (CGFloat, CGFloat) {
+        let cols = CGFloat(LayoutState.columns)
+        let rows = CGFloat(LayoutState.rows)
+        let cellW = width / cols
+        let cellH = height / rows
+        return (cellW, cellH)
+    }
+
+    private func placedCell(widget: Widget, at position: GridPosition, cellW: CGFloat, cellH: CGFloat, viewStore: ViewStore<WidgetGridFeature.State, WidgetGridFeature.Action>) -> some View {
+        let x = CGFloat(position.col) * cellW
+        let y = CGFloat(position.row) * cellH
+        let w = CGFloat(widget.size.columns) * cellW
+        let h = CGFloat(widget.size.rows) * cellH
+        return WidgetCellView(widget: widget)
+            .frame(width: w, height: h)
+            .offset(x: x, y: y)
+            .onLongPressGesture(minimumDuration: 0.35) {
+                triggerHaptic(.medium)
+                viewStore.send(.dragStarted(widget))
+            }
+    }
+
+    private func gridOverlay(cellW: CGFloat, cellH: CGFloat) -> some View {
+        let cols = LayoutState.columns
+        let rows = LayoutState.rows
+        return ZStack(alignment: .topLeading) {
+            ForEach(0..<(cols + 1), id: \.self) { c in
+                Rectangle()
+                    .strokeBorder(Color.gray.opacity(0.5), lineWidth: 1)
+                    .frame(width: 1, height: cellH * CGFloat(rows))
+                    .offset(x: CGFloat(c) * cellW, y: 0)
+            }
+            ForEach(0..<(rows + 1), id: \.self) { r in
+                Rectangle()
+                    .strokeBorder(Color.gray.opacity(0.5), lineWidth: 1)
+                    .frame(width: cellW * CGFloat(cols), height: 1)
+                    .offset(x: 0, y: CGFloat(r) * cellH)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func dragPreviewCell(
+        widget: Widget,
+        cellW: CGFloat,
+        cellH: CGFloat,
+        isValid: Bool,
+        fingerLocation: CGPoint?,
+        previewPosition: GridPosition?,
+        startOffset: CGPoint?
+    ) -> some View {
+        let w = CGFloat(widget.size.columns) * cellW
+        let h = CGFloat(widget.size.rows) * cellH
+        let (x, y): (CGFloat, CGFloat) = {
+            if let loc = fingerLocation, let offset = startOffset {
+                return (loc.x - offset.x, loc.y - offset.y)
+            }
+            if let pos = previewPosition {
+                return (CGFloat(pos.col) * cellW, CGFloat(pos.row) * cellH)
+            }
+            return (0, 0)
+        }()
+        let dragScale: CGFloat = 0.85  // 拖曳時縮小 15%，與判斷邏輯一致
+        return WidgetCellView(widget: widget)
+            .frame(width: w, height: h)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(isValid ? Color.green : Color.red, lineWidth: 2)
+            )
+            .scaleEffect(dragScale, anchor: .topLeading)  // overlay 之後縮放，綠/紅框一併縮小
+            .opacity(0.9)
+            .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
+            .offset(x: x, y: y)
+            .allowsHitTesting(false)
+    }
+
+    private func dragGesture(
+        cellW: CGFloat,
+        cellH: CGFloat,
+        viewStore: ViewStore<WidgetGridFeature.State, WidgetGridFeature.Action>,
+        dragFingerLocation: Binding<CGPoint?>,
+        dragStartOffset: Binding<CGPoint?>
+    ) -> some Gesture {
+        DragGesture(minimumDistance: 8)
+            .onChanged { value in
+                guard viewStore.dragState.isDragging,
+                      let widget = viewStore.dragState.draggingWidget,
+                      let pos = widget.position else { return }
+                if dragStartOffset.wrappedValue == nil {
+                    let widgetTopLeft = CGPoint(x: CGFloat(pos.col) * cellW, y: CGFloat(pos.row) * cellH)
+                    dragStartOffset.wrappedValue = CGPoint(
+                        x: value.startLocation.x - widgetTopLeft.x,
+                        y: value.startLocation.y - widgetTopLeft.y
+                    )
+                }
+                dragFingerLocation.wrappedValue = value.location
+                // 使用 widget 左上角所在格子（非手指格子），才能正確偵測與其他 widget 的重疊
+                let widgetTopLeft = CGPoint(
+                    x: value.location.x - (dragStartOffset.wrappedValue?.x ?? 0),
+                    y: value.location.y - (dragStartOffset.wrappedValue?.y ?? 0)
+                )
+                let col = clampedCol(Int(widgetTopLeft.x / cellW))
+                let row = clampedRow(Int(widgetTopLeft.y / cellH))
+                let newPos = GridPosition(col: col, row: row)
+                if let current = viewStore.dragState.previewPosition, current != newPos {
+                    triggerHaptic(.light)
+                }
+                viewStore.send(.dragMoved(newPos))
+            }
+            .onEnded { value in
+                guard viewStore.dragState.isDragging else { return }
+                let dropPosition: GridPosition
+                if let pos = viewStore.dragState.previewPosition {
+                    dropPosition = pos
+                } else if let offset = dragStartOffset.wrappedValue {
+                    let widgetTopLeft = CGPoint(x: value.location.x - offset.x, y: value.location.y - offset.y)
+                    dropPosition = GridPosition(col: clampedCol(Int(widgetTopLeft.x / cellW)), row: clampedRow(Int(widgetTopLeft.y / cellH)))
+                } else {
+                    dropPosition = GridPosition(col: clampedCol(Int(value.location.x / cellW)), row: clampedRow(Int(value.location.y / cellH)))
+                }
+                if let widget = viewStore.dragState.draggingWidget {
+                    WidgetGridLogger.logDragEnded(
+                        widget: widget,
+                        fingerLocation: value.location,
+                        dropPosition: dropPosition,
+                        isValidPosition: viewStore.dragState.isValidPosition
+                    )
+                }
+                dragFingerLocation.wrappedValue = nil
+                dragStartOffset.wrappedValue = nil
+                viewStore.send(.dragEnded(dropPosition))
+            }
+    }
+
+    private func clampedCol(_ col: Int) -> Int {
+        min(LayoutState.columns - 1, max(0, col))
+    }
+
+    private func clampedRow(_ row: Int) -> Int {
+        min(LayoutState.rows - 1, max(0, row))
+    }
+}
+
+// MARK: - Haptic Feedback
+
+private enum HapticStyle {
+    case light
+    case medium
+}
+
+private func triggerHaptic(_ style: HapticStyle) {
+#if os(iOS)
+    switch style {
+    case .light:
+        let gen = UIImpactFeedbackGenerator(style: .light)
+        gen.impactOccurred()
+    case .medium:
+        let gen = UIImpactFeedbackGenerator(style: .medium)
+        gen.impactOccurred()
+    }
+#endif
+}
+
+// MARK: - 單格 Widget 展示（簡化版，僅顯示類型與尺寸）
+
+private struct WidgetCellView: View {
+    let widget: Widget
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color.gray.opacity(0.2))
+            .overlay(
+                VStack(spacing: 4) {
+                    Text(widget.type.rawValue)
+                        .font(.caption)
+                    Text(widget.size.rawValue)
+                        .font(.caption2)
+                }
+            )
+    }
+}
