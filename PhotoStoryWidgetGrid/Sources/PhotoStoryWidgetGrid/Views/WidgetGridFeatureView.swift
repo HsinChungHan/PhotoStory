@@ -239,21 +239,38 @@ private func triggerHaptic(_ style: HapticStyle) {
 #endif
 }
 
-// MARK: - 單格 Widget 展示（簡化版，僅顯示類型與尺寸）
+// MARK: - Widget 展示（依 05_WidgetSpecs 渲染各類型內容）
 
 private struct WidgetCellView: View {
     let widget: Widget
 
     var body: some View {
         RoundedRectangle(cornerRadius: 8)
-            .fill(Color.gray.opacity(0.2))
+            .fill(Color.gray.opacity(0.15))
+            .overlay(widgetContent)
             .overlay(
-                VStack(spacing: 4) {
-                    Text(widget.type.rawValue)
-                        .font(.caption)
-                    Text(widget.size.rawValue)
-                        .font(.caption2)
-                }
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
             )
+    }
+    
+    @ViewBuilder
+    private var widgetContent: some View {
+        switch widget.type {
+        case .colorPalette:
+            ColorPaletteWidgetView(widget: widget)
+        case .location:
+            LocationWidgetView(widget: widget)
+        case .datetime:
+            DatetimeWidgetView(widget: widget)
+        case .camera:
+            CameraWidgetView(widget: widget)
+        case .story:
+            StoryWidgetView(widget: widget)
+        case .weather:
+            WeatherWidgetView(widget: widget)
+        case .divider:
+            DividerWidgetView(widget: widget)
+        }
     }
 }

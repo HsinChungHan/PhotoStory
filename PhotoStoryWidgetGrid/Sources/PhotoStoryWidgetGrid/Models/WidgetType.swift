@@ -2,7 +2,7 @@
 //  WidgetType.swift
 //  PhotoStoryWidgetGrid
 //
-//  Domain Model: Widget 類型枚舉
+//  Domain Model: Widget 類型枚舉（對應 05_WidgetSpecs）
 //
 
 import Foundation
@@ -13,15 +13,32 @@ public enum WidgetType: String, CaseIterable, Equatable, Sendable {
     case colorPalette
     case story
     case datetime
+    case camera
+    case divider
     
+    /// 依 05_WidgetSpecs 定義的允許 Grid 格式
     public var availableSizes: [WidgetSize] {
         switch self {
         case .location, .weather, .datetime:
-            return [.small, .medium, .tall1x2, .tall1x3]
-        case .colorPalette:
-            return [.medium, .large, .tall1x2, .wide2x3]
+            return [.small, .medium, .wide4x1]  // 1×1, 2×1, 4×1
+        case .colorPalette, .camera:
+            return [.medium, .wide4x1, .extraLarge]  // 2×1, 4×1, 4×2
         case .story:
-            return [.small, .medium, .large, .extraLarge, .tall1x2, .tall1x3, .wide2x3]
+            return [.wide4x1, .extraLarge]  // 4×1, 4×2
+        case .divider:
+            return [.medium, .wide4x1]  // 2×1, 4×1
+        }
+    }
+    
+    public var displayName: String {
+        switch self {
+        case .location: return "拍攝地點"
+        case .weather: return "拍攝天氣"
+        case .colorPalette: return "色塊條"
+        case .story: return "心情敘述"
+        case .datetime: return "拍攝時間"
+        case .camera: return "相機資訊"
+        case .divider: return "分割線"
         }
     }
 }
