@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "PhotoStoryWidgetGrid",
     platforms: [
-        .iOS(.v15),
+        .iOS(.v16),  // PhotosPicker 需 iOS 16+
         .macOS(.v12)
     ],
     products: [
