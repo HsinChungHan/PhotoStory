@@ -39,35 +39,21 @@ struct ContentView: View {
                     .onAppear {
                         guard !hasInitializedLayout else { return }
                         hasInitializedLayout = true
-                        // 依 05_WidgetSpecs 定義的真實 widgets
-                        let widgets: [PhotoStoryWidgetGrid.Widget] = [
-                            .init(type: .colorPalette, size: .medium),
-                            .init(type: .colorPalette, size: .wide4x1),
-                            .init(type: .location, size: .small, content: .init(locationText: "📍 台北")),
-                            .init(type: .location, size: .medium),
-                            .init(type: .location, size: .wide4x1, content: .init(locationText: "📍 台北市信義區, Taiwan 🇹🇼")),
-                            .init(type: .datetime, size: .small),
-                            .init(type: .datetime, size: .medium),
-                            .init(type: .datetime, size: .wide4x1),
-                            .init(type: .weather, size: .small),
-                            .init(type: .weather, size: .medium),
-                            .init(type: .weather, size: .wide4x1),
-                            .init(type: .camera, size: .medium),
-                            .init(type: .camera, size: .wide4x1),
-                            .init(type: .story, size: .wide4x1),
-                            .init(type: .story, size: .extraLarge),
-                            .init(type: .divider, size: .medium),
-                            .init(type: .divider, size: .wide4x1),
-                        ]
+                        // 一開始為空 canvas，使用者從 Editor 新增 widget
+                        let widgets: [PhotoStoryWidgetGrid.Widget] = []
                         gridStore.send(.layoutChanged(widgets))
                         editorStore.send(.widgetsChanged(widgets))
                     }
-                    .onChange(of: widgetsViewStore.state) { _, newWidgets in
+                    .onChange(of: widgetsViewStore.state.map { "\($0.id)|\($0.enabled)|\($0.size.rawValue)" }) { _, _ in
                         guard !skipEditorToGridSync else {
                             skipEditorToGridSync = false
                             return
                         }
-                        gridStore.send(.layoutChanged(newWidgets))
+                        gridStore.send(.layoutChanged(widgetsViewStore.state))
+                    }
+                    .onChange(of: widgetsViewStore.state.count) { _, _ in
+                        guard !skipEditorToGridSync else { return }
+                        gridStore.send(.layoutChanged(widgetsViewStore.state))
                     }
                     .onChange(of: gridWidgetsViewStore.state) { _, newWidgets in
                         skipEditorToGridSync = true
