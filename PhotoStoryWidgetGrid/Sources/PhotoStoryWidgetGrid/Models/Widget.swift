@@ -42,6 +42,7 @@ public struct Widget: Identifiable, Equatable, Sendable {
         let typeOrder: Int = {
             switch type {
             case .story: return 100
+            case .photo: return 95
             case .colorPalette: return 90
             case .camera: return 80
             case .location: return 70

@@ -14,8 +14,8 @@ public struct LayoutState: Equatable, Sendable {
     public var overflowWidgets: [Widget]
     public var usedCells: Int
     
-    public static let rows = 15
-    public static let columns = 15
+    public static let rows = 6
+    public static let columns = 6
     public static var totalCells: Int { rows * columns }
     
     public init(

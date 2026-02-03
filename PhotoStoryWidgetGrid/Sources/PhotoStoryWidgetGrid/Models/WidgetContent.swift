@@ -11,6 +11,7 @@ import Foundation
 public struct WidgetContent: Equatable, Sendable {
     public var colorPaletteColors: [String]?  // HEX 色碼，如 "#3A5F8A"
     public var colorPaletteShowHex: Bool
+    public var photoImageData: Data?  // PhotoWidget 選取的圖片資料
     public var locationText: String?
     public var datetime: Date?
     public var cameraText: String?
@@ -32,6 +33,7 @@ public struct WidgetContent: Equatable, Sendable {
     public init(
         colorPaletteColors: [String]? = nil,
         colorPaletteShowHex: Bool = false,
+        photoImageData: Data? = nil,
         locationText: String? = nil,
         datetime: Date? = nil,
         cameraText: String? = nil,
@@ -46,6 +48,7 @@ public struct WidgetContent: Equatable, Sendable {
     ) {
         self.colorPaletteColors = colorPaletteColors
         self.colorPaletteShowHex = colorPaletteShowHex
+        self.photoImageData = photoImageData
         self.locationText = locationText
         self.datetime = datetime
         self.cameraText = cameraText
@@ -88,6 +91,8 @@ public struct WidgetContent: Equatable, Sendable {
                 dividerColorHex: "#999999",
                 dividerStyle: .solid
             )
+        case .photo:
+            return WidgetContent(photoImageData: nil)
         }
     }
 }

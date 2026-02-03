@@ -15,6 +15,7 @@ public enum WidgetType: String, CaseIterable, Equatable, Sendable {
     case datetime
     case camera
     case divider
+    case photo
 
     /// 依 05_WidgetSpecs 定義的允許 Grid 格式
     public var availableSizes: [WidgetSize] {
@@ -27,6 +28,8 @@ public enum WidgetType: String, CaseIterable, Equatable, Sendable {
             return [.wide4x1, .extraLarge]  // 4×1, 4×2
         case .divider:
             return [.medium, .wide4x1]  // 2×1, 4×1
+        case .photo:
+            return [.photo6x4]  // 6×4
         }
     }
 
@@ -39,6 +42,7 @@ public enum WidgetType: String, CaseIterable, Equatable, Sendable {
         case .datetime: return "拍攝時間"
         case .camera: return "相機資訊"
         case .divider: return "分割線"
+        case .photo: return "照片"
         }
     }
 }
