@@ -89,13 +89,20 @@ public struct WidgetGridFeatureView: View {
         let y = CGFloat(position.row) * cellH
         let w = CGFloat(widget.size.columns) * cellW
         let h = CGFloat(widget.size.rows) * cellH
-        return WidgetCellView(widget: widget)
+        let onDragStart = {
+            triggerHaptic(.medium)
+            viewStore.send(.dragStarted(widget))
+        }
+        return WidgetCellView(
+            widget: widget,
+            onUpdateContent: { content in
+                viewStore.send(.updateWidgetContent(widgetId: widget.id, content))
+            },
+            onDragStart: widget.type == .photo ? onDragStart : nil
+        )
             .frame(width: w, height: h)
             .offset(x: x, y: y)
-            .onLongPressGesture(minimumDuration: 0.35) {
-                triggerHaptic(.medium)
-                viewStore.send(.dragStarted(widget))
-            }
+            .modifier(LongPressDragModifier(widget: widget, onDragStart: onDragStart))
     }
 
     private func gridOverlay(cellW: CGFloat, cellH: CGFloat) -> some View {
@@ -139,7 +146,7 @@ public struct WidgetGridFeatureView: View {
             return (0, 0)
         }()
         let dragScale: CGFloat = 0.85  // 拖曳時縮小 15%，與判斷邏輯一致
-        return WidgetCellView(widget: widget)
+        return WidgetCellView(widget: widget, onUpdateContent: nil)
             .frame(width: w, height: h)
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
@@ -239,19 +246,42 @@ private func triggerHaptic(_ style: HapticStyle) {
 #endif
 }
 
+// MARK: - Long Press to Drag
+
+private struct LongPressDragModifier: ViewModifier {
+    let widget: Widget
+    let onDragStart: () -> Void
+
+    func body(content: Content) -> some View {
+        if widget.type == .photo {
+            content
+        } else {
+            content
+                .onLongPressGesture(minimumDuration: 0.35, perform: onDragStart)
+        }
+    }
+}
+
 // MARK: - Widget 展示（依 05_WidgetSpecs 渲染各類型內容）
 
 private struct WidgetCellView: View {
     let widget: Widget
+    var onUpdateContent: ((WidgetContent) -> Void)? = nil
+    var onDragStart: (() -> Void)? = nil
 
     var body: some View {
         RoundedRectangle(cornerRadius: 8)
             .fill(Color.gray.opacity(0.15))
-            .overlay(widgetContent)
+            .overlay(
+                widgetContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
             )
+            .clipShape(RoundedRectangle(cornerRadius: 8))
     }
     
     @ViewBuilder
@@ -271,6 +301,8 @@ private struct WidgetCellView: View {
             WeatherWidgetView(widget: widget)
         case .divider:
             DividerWidgetView(widget: widget)
+        case .photo:
+            PhotoWidgetView(widget: widget, onUpdateContent: onUpdateContent, onLongPressForDrag: onDragStart)
         }
     }
 }

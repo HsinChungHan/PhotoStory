@@ -77,6 +77,7 @@ private struct AddWidgetRowView: View {
             case .story: Image(systemName: "text.quote")
             case .weather: Image(systemName: "cloud.sun.fill")
             case .divider: Image(systemName: "minus")
+            case .photo: Image(systemName: "photo.on.rectangle.angled")
             }
         }
         .font(.title2)
@@ -95,6 +96,7 @@ private struct AddWidgetRowView: View {
         case .story: return "自訂文字描述"
         case .weather: return "根據時間地點顯示天氣"
         case .divider: return "視覺分隔元素"
+        case .photo: return "從相簿選擇照片（6×4）"
         }
     }
 }

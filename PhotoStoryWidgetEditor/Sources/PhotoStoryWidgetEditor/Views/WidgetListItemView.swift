@@ -61,6 +61,7 @@ struct WidgetListItemView: View {
             case .story: Image(systemName: "text.quote")
             case .weather: Image(systemName: "cloud.sun.fill")
             case .divider: Image(systemName: "minus")
+            case .photo: Image(systemName: "photo.on.rectangle.angled")
             }
         }
         .foregroundColor(.secondary)
@@ -76,6 +77,7 @@ struct WidgetListItemView: View {
         case .story: return "心情敘述"
         case .weather: return "拍攝天氣"
         case .divider: return "分割線"
+        case .photo: return "照片"
         }
     }
 }

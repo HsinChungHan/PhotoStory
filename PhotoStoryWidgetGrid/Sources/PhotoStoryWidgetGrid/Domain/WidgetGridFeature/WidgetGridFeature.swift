@@ -40,6 +40,7 @@ public struct WidgetGridFeature: Reducer {
         case dragEnded(GridPosition)
         case layoutChanged([Widget])
         case updateSize(widgetId: String, WidgetSize)
+        case updateWidgetContent(widgetId: String, WidgetContent)
         case hideWidget(Widget)
         case showWidget(Widget)
     }
@@ -132,7 +133,8 @@ public struct WidgetGridFeature: Reducer {
                 return .none
                 
             case let .layoutChanged(widgets):
-                let output = layoutUseCase.execute(widgets: widgets)
+                let preserveLayout = state.layoutState.placedWidgets.isEmpty ? nil : state.layoutState
+                let output = layoutUseCase.execute(widgets: widgets, preserveLayout: preserveLayout)
                 state.layoutState = output.layoutState
                 state.widgets = output.placedWidgets + output.overflowWidgets
                 return .none
@@ -149,6 +151,16 @@ public struct WidgetGridFeature: Reducer {
                 let output = layoutUseCase.execute(widgets: list)
                 state.layoutState = output.layoutState
                 state.widgets = output.placedWidgets + output.overflowWidgets
+                return .none
+
+            case let .updateWidgetContent(widgetId, content):
+                guard let index = state.widgets.firstIndex(where: { $0.id == widgetId }) else {
+                    return .none
+                }
+                state.widgets[index].content = content
+                if let placedIndex = state.layoutState.placedWidgets.firstIndex(where: { $0.id == widgetId }) {
+                    state.layoutState.placedWidgets[placedIndex].content = content
+                }
                 return .none
                 
             case let .hideWidget(widget):
