@@ -78,6 +78,7 @@ public struct WidgetEditorFeature: Reducer {
         case addWidgetResponse(Result<AddWidgetOutput, AddWidgetError>)
         case selectWidgetForEdit(String?)
         case updateWidgetConfig(String, WidgetConfig?, WidgetStyle?)
+        case updateWidgetContent(String, WidgetContent)
         case updateWidgetConfigResponse(Result<UpdateWidgetConfigOutput, UpdateConfigError>)
         case reorderWidgets(from: Int, to: Int)
         case reorderStarted(String)
@@ -157,6 +158,15 @@ public struct WidgetEditorFeature: Reducer {
                 return .none
 
             case .updateWidgetConfigResponse:
+                return .none
+
+            case let .updateWidgetContent(widgetId, content):
+                guard let idx = state.widgets.firstIndex(where: { $0.id == widgetId }) else {
+                    return .none
+                }
+                state.widgets[idx].content = content
+                let layoutOutput = layoutUseCase.execute(widgets: state.widgets)
+                state.usedCells = layoutOutput.layoutState.usedCells
                 return .none
 
             case let .reorderWidgets(from, to):
