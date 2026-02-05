@@ -32,7 +32,7 @@ struct ContentView: View {
                         WidgetGridFeatureView(store: gridStore)
                             .frame(maxWidth: .infinity)
                         Divider()
-                        WidgetControlBarView(store: editorStore)
+                        WidgetControlBarView(store: editorStore, gridStore: gridStore)
                             .frame(maxHeight: 300)
                     }
                     .navigationTitle("Widget Grid")
@@ -44,18 +44,18 @@ struct ContentView: View {
                         gridStore.send(.layoutChanged(widgets))
                         editorStore.send(.widgetsChanged(widgets))
                     }
-                    .onChange(of: widgetsViewStore.state.map { "\($0.id)|\($0.enabled)|\($0.size.rawValue)" }) { _, _ in
+                    .onChange(of: widgetsViewStore.state.map { "\($0.id)|\($0.enabled)|\($0.size.rawValue)|\($0.content?.storyText ?? "")|\($0.content?.photoImageData?.count ?? 0)" }) { _ in
                         guard !skipEditorToGridSync else {
                             skipEditorToGridSync = false
                             return
                         }
                         gridStore.send(.layoutChanged(widgetsViewStore.state))
                     }
-                    .onChange(of: widgetsViewStore.state.count) { _, _ in
+                    .onChange(of: widgetsViewStore.state.count) { _ in
                         guard !skipEditorToGridSync else { return }
                         gridStore.send(.layoutChanged(widgetsViewStore.state))
                     }
-                    .onChange(of: gridWidgetsViewStore.state) { _, newWidgets in
+                    .onChange(of: gridWidgetsViewStore.state) { newWidgets in
                         skipEditorToGridSync = true
                         editorStore.send(.widgetsChanged(newWidgets))
                     }

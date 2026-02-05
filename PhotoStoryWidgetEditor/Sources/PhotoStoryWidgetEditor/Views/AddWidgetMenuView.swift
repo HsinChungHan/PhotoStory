@@ -96,7 +96,7 @@ private struct AddWidgetRowView: View {
         case .story: return "自訂文字描述"
         case .weather: return "根據時間地點顯示天氣"
         case .divider: return "視覺分隔元素"
-        case .photo: return "從相簿選擇照片（6×4）"
+        case .photo: return "從相簿選擇照片（4×6 / 6×4）"
         }
     }
 }

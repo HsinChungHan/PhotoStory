@@ -11,9 +11,11 @@ import PhotoStoryWidgetGrid
 
 public struct WidgetControlBarView: View {
     public let store: StoreOf<WidgetEditorFeature>
+    public let gridStore: StoreOf<WidgetGridFeature>?
 
-    public init(store: StoreOf<WidgetEditorFeature>) {
+    public init(store: StoreOf<WidgetEditorFeature>, gridStore: StoreOf<WidgetGridFeature>? = nil) {
         self.store = store
+        self.gridStore = gridStore
     }
 
     public var body: some View {
@@ -29,6 +31,14 @@ public struct WidgetControlBarView: View {
                 send: .dismissAddMenu
             )) {
                 AddWidgetMenuView(store: store)
+            }
+            .sheet(isPresented: viewStore.binding(
+                get: { $0.selectedWidgetId != nil },
+                send: .selectWidgetForEdit(nil)
+            ), onDismiss: {
+                store.send(.selectWidgetForEdit(nil))
+            }) {
+                WidgetEditView(store: store, gridStore: gridStore)
             }
         }
     }
