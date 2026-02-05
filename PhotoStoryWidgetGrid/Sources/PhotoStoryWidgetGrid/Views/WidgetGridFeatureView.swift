@@ -61,6 +61,13 @@ public struct WidgetGridFeatureView: View {
                 .frame(width: gridWidth, height: gridHeight, alignment: .topLeading)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .contentShape(Rectangle())
+                .background(
+                    GeometryReader { geo in
+                        Color.clear
+                            .onAppear { viewStore.send(.gridSizeChanged(geo.size)) }
+                            .onChange(of: geo.size) { viewStore.send(.gridSizeChanged($0)) }
+                    }
+                )
                 .simultaneousGesture(
                     dragGesture(
                         cellW: cellW,

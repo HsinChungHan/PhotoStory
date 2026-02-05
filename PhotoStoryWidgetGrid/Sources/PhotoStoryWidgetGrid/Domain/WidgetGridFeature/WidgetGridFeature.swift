@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import CoreGraphics
 import ComposableArchitecture
 
 // MARK: - Feature
@@ -18,15 +19,18 @@ public struct WidgetGridFeature: Reducer {
         public var widgets: [Widget]
         public var dragState: DragState
         public var layoutState: LayoutState
+        public var gridSize: CGSize?
         
         public init(
             widgets: [Widget] = [],
             dragState: DragState = .initial,
-            layoutState: LayoutState = .empty
+            layoutState: LayoutState = .empty,
+            gridSize: CGSize? = nil
         ) {
             self.widgets = widgets
             self.dragState = dragState
             self.layoutState = layoutState
+            self.gridSize = gridSize
         }
     }
     
@@ -43,6 +47,7 @@ public struct WidgetGridFeature: Reducer {
         case updateWidgetContent(widgetId: String, WidgetContent)
         case hideWidget(Widget)
         case showWidget(Widget)
+        case gridSizeChanged(CGSize)
     }
     
     // MARK: - Dependencies
@@ -186,6 +191,10 @@ public struct WidgetGridFeature: Reducer {
                 let disabled = list.filter { !$0.enabled }
                 state.layoutState = output.layoutState
                 state.widgets = output.placedWidgets + output.overflowWidgets + disabled
+                return .none
+
+            case let .gridSizeChanged(size):
+                state.gridSize = size
                 return .none
             }
         }
