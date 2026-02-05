@@ -17,19 +17,20 @@ public enum WidgetType: String, CaseIterable, Equatable, Sendable {
     case divider
     case photo
 
-    /// 依 05_WidgetSpecs 定義的允許 Grid 格式
+    /// 依 05_WidgetSpecs 定義的允許 Grid 格式（row×col）
+    /// 各 Widget 小、中、大尺寸對應
     public var availableSizes: [WidgetSize] {
         switch self {
-        case .location, .weather, .datetime:
-            return [.small, .medium, .wide4x1]  // 1×1, 2×1, 4×1
-        case .colorPalette, .camera:
-            return [.medium, .wide4x1, .extraLarge]  // 2×1, 4×1, 4×2
         case .story:
-            return [.wide4x1, .extraLarge]  // 4×1, 4×2
-        case .divider:
-            return [.medium, .wide4x1]  // 2×1, 4×1
+            return [.wide4x1, .wide5x1, .wide6x1]  // 小 1×4、中 1×5、大 1×6
         case .photo:
-            return [.photo6x4]  // 6×4
+            return [.photo4x6, .photo6x4]  // 小 6×4 直式、大 4×6 橫式
+        case .colorPalette, .camera:
+            return [.medium, .wide4x1, .extraLarge]  // 小 1×2、中 1×4、大 2×4
+        case .location, .weather, .datetime:
+            return [.small, .medium, .wide4x1]  // 小 1×1、中 1×2、大 1×4
+        case .divider:
+            return [.medium, .wide4x1]  // 小 1×2、大 1×4
         }
     }
 
