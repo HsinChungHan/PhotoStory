@@ -16,14 +16,7 @@ struct WeatherWidgetView: View {
         let desc = widget.content?.weatherDesc ?? "晴天"
         let humidity = widget.content?.weatherHumidity ?? "65%"
         let wind = widget.content?.weatherWind ?? "NE 12 km/h"
-        switch widget.size {
-        case .small:
-            return "\(emoji) \(temp)"
-        case .wide4x1:
-            return "\(emoji) \(temp) \(desc) 濕度 \(humidity) \(wind)"
-        default:
-            return "\(emoji) \(temp) \(desc)"
-        }
+        return "\(emoji) \(temp) \(desc) 濕度 \(humidity) \(wind)"
     }
     
     var body: some View {

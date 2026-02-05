@@ -14,10 +14,14 @@ struct CameraWidgetView: View {
         widget.content?.cameraText ?? "Sony α7 IV · 54mm f/2.8 1/125s ISO 400"
     }
     
+    private var lineLimit: Int {
+        widget.size.rows >= 2 ? 4 : 2  // 2×4 可多行
+    }
+
     var body: some View {
         Text(text)
             .font(.system(size: 12, weight: .regular))
-            .lineLimit(widget.size == .extraLarge ? 4 : (widget.size == .wide4x1 ? 2 : 1))
+            .lineLimit(lineLimit)
             .truncationMode(.tail)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .padding(6)

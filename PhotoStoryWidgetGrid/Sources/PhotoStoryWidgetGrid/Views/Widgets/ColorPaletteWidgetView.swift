@@ -22,9 +22,9 @@ struct ColorPaletteWidgetView: View {
     private var displayCount: Int {
         let count = colors.count
         switch widget.size {
-        case .medium: return min(count, 5)
-        case .wide4x1: return min(count, 7)
-        case .extraLarge: return min(count, 8)
+        case .medium: return min(count, 5)      // 1×2：3–5 色
+        case .wide4x1: return min(count, 7)     // 1×4：5–7 色
+        case .extraLarge: return min(count, 8)  // 2×4：5–8 色
         default: return min(count, 5)
         }
     }

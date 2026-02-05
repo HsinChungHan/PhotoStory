@@ -11,12 +11,11 @@ struct StoryWidgetView: View {
     let widget: Widget
     
     private var text: String {
-        let raw = widget.content?.storyText ?? "那天下午，河岸邊的光線特別溫柔 😊"
-        return "\"\(raw)\""
+        widget.content?.storyText ?? "那天下午，河岸邊的光線特別溫柔 😊"
     }
     
     private var lineLimit: Int {
-        widget.size == .extraLarge ? 4 : 2
+        widget.size.rows >= 2 ? 4 : 2
     }
     
     var body: some View {
