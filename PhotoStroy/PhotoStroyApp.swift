@@ -11,7 +11,7 @@ import SwiftUI
 struct PhotoStroyApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
         }
     }
 }
