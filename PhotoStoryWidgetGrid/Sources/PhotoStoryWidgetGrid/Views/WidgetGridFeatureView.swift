@@ -86,11 +86,11 @@ public struct WidgetGridFeatureView: View {
 
     // MARK: - Helpers
 
-    /// 依 PRD 5.4：cellAspect = photoAspect × photoRows / photoCols，使照片區維持 3:2 或 2:3
+    /// 依 PRD 5.4：使用正方形 cell 使照片區維持 3:2 或 2:3（displayAspectRatio 僅用於外層容器，不影響 cell）
     private func cellSize(width: CGFloat, height: CGFloat) -> (CGFloat, CGFloat) {
         let cols = CGFloat(LayoutState.columns)
         let rows = CGFloat(LayoutState.rows)
-        if let dims = gridDimensions {
+        if gridDimensions != nil {
             // 照片區比例正確：cellAspect = (3/2 或 2/3) × photoRows / photoCols
             // 對 photo6x4 與 photo4x6 皆為 1，故使用正方形 cell
             let cell = min(width / cols, height / rows)

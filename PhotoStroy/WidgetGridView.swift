@@ -28,7 +28,8 @@ struct WidgetGridView: View {
                     NavigationStack {
                         VStack(spacing: 0) {
                             gridSection(
-                                canvasAspect: canvasViewStore.canvasConfig.canvasOrientation.aspectRatio,
+                                canvasAspect: canvasViewStore.selectedOutputFormat?.aspectRatio
+                                    ?? canvasViewStore.canvasConfig.canvasOrientation.aspectRatio,
                                 gridDimensions: canvasViewStore.gridDimensions
                             )
                             Divider()
@@ -43,8 +44,11 @@ struct WidgetGridView: View {
                                 }
                             }
                             ToolbarItem(placement: .primaryAction) {
-                                Button("輸出") {
-                                    showOutputSheet = true
+                                HStack(spacing: 16) {
+                                    outputFormatMenu(canvasViewStore: canvasViewStore)
+                                    Button("輸出") {
+                                        showOutputSheet = true
+                                    }
                                 }
                             }
                         }
@@ -79,12 +83,59 @@ struct WidgetGridView: View {
         }
     }
 
+    @ViewBuilder
+    private func outputFormatMenu(canvasViewStore: ViewStore<CanvasOutputFeature.State, CanvasOutputFeature.Action>) -> some View {
+        Menu {
+            ForEach(OutputFormat.allCases, id: \.self) { format in
+                Button {
+                    canvasViewStore.send(.selectOutputFormat(format))
+                } label: {
+                    let label = formatLabel(format)
+                    let aspect = formatAspectLabel(format)
+                    if canvasViewStore.selectedOutputFormat == format {
+                        Label("\(label) (\(aspect)) ✓", systemImage: "checkmark")
+                    } else {
+                        Text("\(label) (\(aspect))")
+                    }
+                }
+            }
+        } label: {
+            if let format = canvasViewStore.selectedOutputFormat {
+                Text("\(formatLabel(format))")
+            } else {
+                Text("輸出比例")
+            }
+        }
+    }
+
+    private func formatLabel(_ format: OutputFormat) -> String {
+        let dims = format.dimensionsInch
+        let wStr = abs(dims.width - 4.5) < 0.01 ? "4.5" : String(Int(dims.width))
+        return "\(wStr)×\(Int(dims.height))"
+    }
+
+    private func formatAspectLabel(_ format: OutputFormat) -> String {
+        let ratio = format.aspectRatio
+        if abs(ratio - 2.0/3.0) < 0.01 { return "2:3" }
+        if abs(ratio - 3.0/2.0) < 0.01 { return "3:2" }
+        if abs(ratio - 3.0/5.0) < 0.01 { return "3:5" }
+        if abs(ratio - 3.0/4.0) < 0.01 { return "3:4" }
+        if abs(ratio - 5.0/7.0) < 0.01 { return "5:7" }
+        if abs(ratio - 4.0/5.0) < 0.01 { return "4:5" }
+        if abs(ratio - 5.0/6.0) < 0.01 { return "5:6" }
+        return String(format: "%.2f", ratio)
+    }
+
     private func gridSection(canvasAspect: CGFloat, gridDimensions: CanvasGridDimensions?) -> some View {
         let dims: (totalCols: Int, totalRows: Int, photoCols: Int, photoRows: Int)? = gridDimensions.map {
             ($0.totalCols, $0.totalRows, $0.photoCols, $0.photoRows)
         }
-        return WidgetGridFeatureView(store: gridStore, gridDimensions: dims)
+        // 外層容器依輸出比例；網格用正方形 cell 維持照片 3:2 或 2:3（PRD 5.4）
+        return Color.clear
             .aspectRatio(canvasAspect, contentMode: .fit)
+            .overlay(
+                WidgetGridFeatureView(store: gridStore, gridDimensions: dims)
+            )
             .frame(maxWidth: .infinity)
     }
 
