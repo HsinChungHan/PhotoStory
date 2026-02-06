@@ -2,26 +2,34 @@ import ComposableArchitecture
 import SwiftUI
 
 /// 輸出前預覽（依 outputStrategy 顯示 letterboxing 或 crop 效果）
-public struct OutputPreviewView: View {
+/// 需傳入 canvasContent 以真實呈現 Widget Grid 主畫布
+public struct OutputPreviewView<CanvasContent: View>: View {
     let store: StoreOf<CanvasOutputFeature>
+    let canvasContent: () -> CanvasContent
 
-    public init(store: StoreOf<CanvasOutputFeature>) {
+    public init(
+        store: StoreOf<CanvasOutputFeature>,
+        @ViewBuilder canvasContent: @escaping () -> CanvasContent
+    ) {
         self.store = store
+        self.canvasContent = canvasContent
     }
 
     public var body: some View {
-        WithViewStore(store, observe: { state in
-            (canvasConfig: state.canvasConfig, outputStrategy: state.outputStrategy, gridDimensions: state.gridDimensions)
-        }) { viewStore in
+        WithViewStore(store, observe: { $0 }) { viewStore in
             GeometryReader { geo in
                 let canvasAspect = viewStore.canvasConfig.canvasOrientation.aspectRatio
+                // 預覽依用戶選擇的輸出比例呈現；未選擇時用 canvas 比例
+                let previewAspect = viewStore.selectedOutputFormat?.aspectRatio ?? canvasAspect
                 ZStack {
                     previewContent(
                         canvasAspect: canvasAspect,
+                        outputAspect: previewAspect,
                         outputStrategy: viewStore.outputStrategy,
                         size: geo.size
                     )
                 }
+                .aspectRatio(previewAspect, contentMode: .fit)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -30,26 +38,37 @@ public struct OutputPreviewView: View {
     @ViewBuilder
     private func previewContent(
         canvasAspect: CGFloat,
+        outputAspect: CGFloat,
         outputStrategy: OutputStrategy?,
         size: CGSize
     ) -> some View {
-        let outputAspect = size.width / size.height
-
+        // 計算 fit 後的實際預覽尺寸
+        let fittedSize: CGSize = {
+            let w = size.width
+            let h = size.height
+            if w / h > outputAspect {
+                return CGSize(width: h * outputAspect, height: h)
+            } else {
+                return CGSize(width: w, height: w / outputAspect)
+            }
+        }()
+        let canvas = canvasContent()
+            .aspectRatio(canvasAspect, contentMode: .fit)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         if let strategy = outputStrategy {
             switch strategy {
             case .directScale:
-                canvasPlaceholder(aspectRatio: canvasAspect)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                canvas
 
             case let .letterboxing(insets):
                 ZStack {
                     Color.white
-                    canvasPlaceholder(aspectRatio: canvasAspect)
+                    canvas
                         .padding(EdgeInsets(
-                            top: size.height * insets.top,
-                            leading: size.width * insets.leading,
-                            bottom: size.height * insets.bottom,
-                            trailing: size.width * insets.trailing
+                            top: fittedSize.height * insets.top,
+                            leading: fittedSize.width * insets.leading,
+                            bottom: fittedSize.height * insets.bottom,
+                            trailing: fittedSize.width * insets.trailing
                         ))
                 }
                 .overlay(
@@ -58,23 +77,14 @@ public struct OutputPreviewView: View {
                 )
 
             case let .crop(cropRect):
-                canvasPlaceholder(aspectRatio: canvasAspect)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                canvas
                     .overlay(
                         cropOverlay(cropRect: cropRect)
                     )
-                _ = outputAspect
             }
         } else {
-            canvasPlaceholder(aspectRatio: canvasAspect)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            canvas
         }
-    }
-
-    private func canvasPlaceholder(aspectRatio: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(Color.gray.opacity(0.3))
-            .aspectRatio(aspectRatio, contentMode: .fit)
     }
 
     private func cropOverlay(cropRect: CGRect) -> some View {
