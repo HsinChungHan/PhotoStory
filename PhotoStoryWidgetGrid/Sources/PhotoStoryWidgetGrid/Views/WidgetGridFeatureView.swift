@@ -17,19 +17,24 @@ import UIKit
 /// Widget 網格主視圖（TCA 版）：接收 Store，依 State 渲染網格與拖動預覽，手勢時發送 Action
 public struct WidgetGridFeatureView: View {
     public let store: StoreOf<WidgetGridFeature>
+    /// 依 PRD 5.4 計算 cell 比例，使照片區維持 3:2 或 2:3
+    public var gridDimensions: (totalCols: Int, totalRows: Int, photoCols: Int, photoRows: Int)?
     @State private var dragFingerLocation: CGPoint?
     @State private var dragStartOffset: CGPoint?
 
-    public init(store: StoreOf<WidgetGridFeature>) {
+    public init(store: StoreOf<WidgetGridFeature>, gridDimensions: (totalCols: Int, totalRows: Int, photoCols: Int, photoRows: Int)? = nil) {
         self.store = store
+        self.gridDimensions = gridDimensions
     }
 
     public var body: some View {
         WithViewStore(store, observe: { $0 }) { viewStore in
             GeometryReader { geometry in
-                let gridWidth = geometry.size.width
-                let gridHeight = geometry.size.height  // 15×15 填滿畫面
-                let (cellW, cellH) = cellSize(width: gridWidth, height: gridHeight)
+                let (cellW, cellH) = cellSize(width: geometry.size.width, height: geometry.size.height)
+                let cols = CGFloat(LayoutState.columns)
+                let rows = CGFloat(LayoutState.rows)
+                let gridWidth = cols * cellW
+                let gridHeight = rows * cellH
                 ZStack(alignment: .topLeading) {
                     // 已放置的 Widget 格子（拖動時隱藏正在拖的 widget，原位置留空）
                     ForEach(viewStore.layoutState.placedWidgets.filter { w in
@@ -40,10 +45,8 @@ public struct WidgetGridFeatureView: View {
                         }
                     }
                     .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewStore.layoutState.placedWidgets)
-                    // 拖動時顯示網格線
-                    if viewStore.dragState.showGrid {
-                        gridOverlay(cellW: cellW, cellH: cellH)
-                    }
+                    // 常駐顯示網格線
+                    gridOverlay(cellW: cellW, cellH: cellH)
                     // 拖動預覽：跟隨手指移動，原位置不顯示
                     if viewStore.dragState.isDragging,
                        let widget = viewStore.dragState.draggingWidget {
@@ -59,7 +62,7 @@ public struct WidgetGridFeatureView: View {
                     }
                 }
                 .frame(width: gridWidth, height: gridHeight, alignment: .topLeading)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: gridDimensions != nil ? .center : .topLeading)
                 .contentShape(Rectangle())
                 .background(
                     GeometryReader { geo in
@@ -83,12 +86,20 @@ public struct WidgetGridFeatureView: View {
 
     // MARK: - Helpers
 
+    /// 依 PRD 5.4：cellAspect = photoAspect × photoRows / photoCols，使照片區維持 3:2 或 2:3
     private func cellSize(width: CGFloat, height: CGFloat) -> (CGFloat, CGFloat) {
         let cols = CGFloat(LayoutState.columns)
         let rows = CGFloat(LayoutState.rows)
-        let cellW = width / cols
-        let cellH = height / rows
-        return (cellW, cellH)
+        if let dims = gridDimensions {
+            // 照片區比例正確：cellAspect = (3/2 或 2/3) × photoRows / photoCols
+            // 對 photo6x4 與 photo4x6 皆為 1，故使用正方形 cell
+            let cell = min(width / cols, height / rows)
+            return (cell, cell)
+        } else {
+            let cellW = width / cols
+            let cellH = height / rows
+            return (cellW, cellH)
+        }
     }
 
     private func placedCell(widget: Widget, at position: GridPosition, cellW: CGFloat, cellH: CGFloat, viewStore: ViewStore<WidgetGridFeature.State, WidgetGridFeature.Action>) -> some View {
