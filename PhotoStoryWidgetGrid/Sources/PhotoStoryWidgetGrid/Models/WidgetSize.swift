@@ -45,7 +45,16 @@ public enum WidgetSize: String, CaseIterable, Equatable, Sendable {
     }
     
     public var cellCount: Int { rows * columns }
-    
+
+    /// Photo Widget 的顯示比例（寬:高），符合 PRD 3:2 或 2:3
+    public var photoAspectRatio: CGFloat? {
+        switch self {
+        case .photo4x6: return 4.0 / 6.0   // 2:3 直式
+        case .photo6x4: return 6.0 / 4.0   // 3:2 橫式
+        default: return nil
+        }
+    }
+
     /// 心情敘述 Widget 依尺寸估算的可顯示字數（font 12pt，不截斷）
     /// 以 1×4 約 50 字為基準，依欄寬比例估算
     public var storyMaxChars: Int? {

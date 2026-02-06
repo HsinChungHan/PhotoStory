@@ -10,6 +10,12 @@ import ComposableArchitecture
 import PhotoStoryWidgetGrid
 import PhotosUI
 
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
 public struct PhotoEditView: View {
     public let store: StoreOf<WidgetEditorFeature>
     public let widget: PhotoStoryWidgetGrid.Widget
@@ -115,30 +121,68 @@ public struct PhotoEditView: View {
         content.photoImageData = imageData
         var previewWidget = currentWidget
         previewWidget.content = content
+        // 使用 Photo Widget 的正確比例（3:2 或 2:3），符合 PRD
+        let aspectRatio = currentWidget.size.photoAspectRatio ?? (6.0 / 4.0)
         return VStack(alignment: .leading, spacing: 0) {
-            GeometryReader { geo in
-                if let gridStore {
-                    WithViewStore(gridStore, observe: \.gridSize) { gridSizeViewStore in
-                        WidgetPreviewGridView(
-                            gridSize: gridSizeViewStore.state,
-                            availableWidth: geo.size.width,
-                            widget: previewWidget
-                        )
-                    }
-                } else {
-                    WidgetPreviewGridView(
-                        gridSize: nil,
-                        availableWidth: geo.size.width,
-                        widget: previewWidget
-                    )
-                }
-            }
-            .aspectRatio(CGFloat(6) / CGFloat(2), contentMode: .fit)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
+            photoPreviewContent(widget: previewWidget)
+                .aspectRatio(aspectRatio, contentMode: .fit)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
         }
         .frame(maxWidth: .infinity)
         .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private func photoPreviewContent(widget: PhotoStoryWidgetGrid.Widget) -> some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color.gray.opacity(0.15))
+            .overlay(
+                Group {
+                    if let data = widget.content?.photoImageData {
+                        platformImage(from: data)
+                    } else {
+                        VStack(spacing: 8) {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 32))
+                                .foregroundColor(.gray)
+                            Text("點擊選擇照片")
+                                .font(.system(size: 12))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
+            )
+    }
+
+    @ViewBuilder
+    private func platformImage(from data: Data) -> some View {
+        #if os(iOS)
+        if let uiImage = UIImage(data: data) {
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFill()
+                .clipped()
+        } else {
+            Color.clear
+        }
+        #elseif os(macOS)
+        if let nsImage = NSImage(data: data) {
+            Image(nsImage: nsImage)
+                .resizable()
+                .scaledToFill()
+                .clipped()
+        } else {
+            Color.clear
+        }
+        #else
+        Color.clear
+        #endif
     }
 
     private func selectPhotoSection(viewStore: ViewStore<WidgetEditorFeature.State, WidgetEditorFeature.Action>) -> some View {
